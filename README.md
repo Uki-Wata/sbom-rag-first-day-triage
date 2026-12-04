@@ -35,6 +35,16 @@ Next.js ships its own copy of the vulnerable `react-server-dom-*` code, so SBOMs
 
 The report also compares these results with CPE matching on day one and with a plain name search for `react`.
 
+### Example output
+
+A real run with OpenAI `gpt-6.2-sol` and `text-embedding-3-small`:
+
+- [Investigation list (HTML report)](https://uki-wata.github.io/sbom-rag-first-day-triage/examples/react2shell/report.html)
+- [Rules extracted by the LLM](examples/react2shell/conditions_openai.json)
+- [Investigation list (JSON)](examples/react2shell/investigation_list.json)
+
+All seven systems got the expected status, and all four extracted rules passed the quote and range checks. The `next` rule covers every affected minor line and the canary releases named in the advisory. Retrieval also picked up an unrelated Next.js advisory (GHSA-4342, SSRF) at similarity 0.52; the model wrote no rule from it, so it did not change any result.
+
 ## Run it
 
 ### With Docker
