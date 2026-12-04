@@ -1,0 +1,289 @@
+{
+  "vulnerability": "CVE-2025-55182",
+  "extraction": {
+    "provider": "openai",
+    "model": "gpt-6.2-sol",
+    "extracted_at": "2026-12-04T16:43:32+00:00",
+    "advisories": [
+      "GHSA-fv66-9v8q-g76r",
+      "GHSA-9qr9-h5gf-34mp",
+      "GHSA-4342-x723-ch2f"
+    ]
+  },
+  "systems": [
+    {
+      "system": "Customer portal",
+      "owner": "Web team",
+      "contact": "web-team@example.com",
+      "sbom": "customer-portal.cdx.json",
+      "status": "requires action",
+      "findings": [
+        {
+          "package": "next",
+          "version": "15.4.2",
+          "status": "requires action",
+          "reason": "next 15.4.2 is in an affected range and the asset record matches (nextjs_router = app).",
+          "evidence": [
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Next.js: 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7, 16.0.7, 15.6.0-canary.58, 16.1.0-canary.12+"
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "The vulnerability also affects experimental canary releases starting with 14.3.0-canary.77."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Users on any of the 14.3 canary builds should either downgrade to a 14.x stable release or 14.3.0-canary.76."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            }
+          ],
+          "questions": [
+            "When can next be upgraded to 15.4.8 or later?"
+          ],
+          "fix": "15.4.8"
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "match (react 19.1.0)",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    },
+    {
+      "system": "RSC lab",
+      "owner": "R&D",
+      "contact": "rnd@example.com",
+      "sbom": "rsc-lab.cdx.json",
+      "status": "requires action",
+      "findings": [
+        {
+          "package": "react-server-dom-webpack",
+          "version": "19.2.0",
+          "status": "requires action",
+          "reason": "react-server-dom-webpack 19.2.0 is in an affected range and the asset record matches (react_server_components = yes).",
+          "evidence": [
+            {
+              "source": "GHSA-fv66-9v8q-g76r",
+              "quote": "The vulnerability is present in versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 of:"
+            },
+            {
+              "source": "GHSA-fv66-9v8q-g76r",
+              "quote": "* [react-server-dom-webpack](https://www.npmjs.com/package/react-server-dom-webpack)"
+            },
+            {
+              "source": "GHSA-fv66-9v8q-g76r",
+              "quote": "A fix was introduced in versions [19.0.1](https://github.com/facebook/react/releases/tag/v19.0.1), [19.1.2](https://github.com/facebook/react/releases/tag/v19.1.2), and [19.2.1](https://github.com/facebook/react/releases/tag/v19.2.1)."
+            },
+            {
+              "source": "GHSA-fv66-9v8q-g76r",
+              "quote": "If your app's React code does not use a server, your app is not affected by this vulnerability. If your app does not use a framework, bundler, or bundler plugin that supports React Server Components, your app is not affected by this vulnerability."
+            }
+          ],
+          "questions": [
+            "When can react-server-dom-webpack be upgraded to 19.2.1 or later?"
+          ],
+          "fix": "19.2.1"
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "match (react 19.2.0)",
+        "react-server-dom-* in SBOM": "listed: react-server-dom-webpack 19.2.0"
+      }
+    },
+    {
+      "system": "Partner site",
+      "owner": "Partner integrations",
+      "contact": "partners@example.com",
+      "sbom": "partner-site.cdx.json",
+      "status": "needs confirmation",
+      "findings": [
+        {
+          "package": "next",
+          "version": "15.1.3",
+          "status": "needs confirmation",
+          "reason": "next 15.1.3 is in an affected range. The asset record does not say nextjs_router.",
+          "evidence": [
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Next.js: 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7, 16.0.7, 15.6.0-canary.58, 16.1.0-canary.12+"
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "The vulnerability also affects experimental canary releases starting with 14.3.0-canary.77."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Users on any of the 14.3 canary builds should either downgrade to a 14.x stable release or 14.3.0-canary.76."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            }
+          ],
+          "questions": [
+            "Does the app use the Next.js App Router?",
+            "When can next be upgraded to 15.1.9 or later?"
+          ],
+          "fix": "15.1.9"
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "match (react 19.0.0)",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    },
+    {
+      "system": "Internal wiki",
+      "owner": "IT operations",
+      "contact": "it-ops@example.com",
+      "sbom": "internal-wiki.cdx.json",
+      "status": "not affected",
+      "findings": [
+        {
+          "package": "next",
+          "version": "15.5.7",
+          "status": "not affected",
+          "reason": "next 15.5.7 is a fixed release.",
+          "evidence": [
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Next.js: 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7, 16.0.7, 15.6.0-canary.58, 16.1.0-canary.12+"
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "The vulnerability also affects experimental canary releases starting with 14.3.0-canary.77."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Users on any of the 14.3 canary builds should either downgrade to a 14.x stable release or 14.3.0-canary.76."
+            }
+          ],
+          "questions": [],
+          "fix": null
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "match (react 19.1.0)",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    },
+    {
+      "system": "Legacy blog",
+      "owner": "Communications",
+      "contact": "comms@example.com",
+      "sbom": "legacy-blog.cdx.json",
+      "status": "not affected",
+      "findings": [
+        {
+          "package": "next",
+          "version": "14.2.15",
+          "status": "not affected",
+          "reason": "next 14.2.15 is outside the affected ranges.",
+          "evidence": [
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Next.js: 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7, 16.0.7, 15.6.0-canary.58, 16.1.0-canary.12+"
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "The vulnerability also affects experimental canary releases starting with 14.3.0-canary.77."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Users on any of the 14.3 canary builds should either downgrade to a 14.x stable release or 14.3.0-canary.76."
+            }
+          ],
+          "questions": [],
+          "fix": null
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "no match",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    },
+    {
+      "system": "Marketing site",
+      "owner": "Marketing web",
+      "contact": "mkt-web@example.com",
+      "sbom": "marketing-site.cdx.json",
+      "status": "not affected",
+      "findings": [
+        {
+          "package": "next",
+          "version": "15.3.1",
+          "status": "not affected",
+          "reason": "next 15.3.1 is in an affected range, but the asset record says nextjs_router = pages (affected only when app).",
+          "evidence": [
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Next.js: 15.0.5, 15.1.9, 15.2.6, 15.3.6, 15.4.8, 15.5.7, 16.0.7, 15.6.0-canary.58, 16.1.0-canary.12+"
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "The vulnerability also affects experimental canary releases starting with 14.3.0-canary.77."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "Users on any of the 14.3 canary builds should either downgrade to a 14.x stable release or 14.3.0-canary.76."
+            },
+            {
+              "source": "GHSA-9qr9-h5gf-34mp",
+              "quote": "A vulnerability affects certain React packages<sup>1</sup> for versions 19.0.0, 19.1.0, 19.1.1, and 19.2.0 and frameworks that use the affected packages, including Next.js 15.x and 16.x using the App Router."
+            }
+          ],
+          "questions": [
+            "Please confirm: Does the app use the Next.js App Router?"
+          ],
+          "fix": "15.3.6"
+        }
+      ],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "match (react 19.1.0)",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    },
+    {
+      "system": "Billing API",
+      "owner": "Payments",
+      "contact": "payments@example.com",
+      "sbom": "billing-api.cdx.json",
+      "status": "no match",
+      "findings": [],
+      "baselines": {
+        "NVD CPE match on day one": "no match (no CPE yet)",
+        "Name search for 'react' 19.0.0-19.2.0": "no match",
+        "react-server-dom-* in SBOM": "not listed"
+      }
+    }
+  ]
+}
