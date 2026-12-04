@@ -1,0 +1,8 @@
+system,owner,contact,sbom,internet_facing,nextjs_router,react_server_components,notes
+Customer portal,Web team,web-team@example.com,customer-portal.cdx.json,yes,app,,
+Partner site,Partner integrations,partners@example.com,partner-site.cdx.json,yes,,,Router type not recorded
+Marketing site,Marketing web,mkt-web@example.com,marketing-site.cdx.json,yes,pages,,
+Internal wiki,IT operations,it-ops@example.com,internal-wiki.cdx.json,no,app,,
+Legacy blog,Communications,comms@example.com,legacy-blog.cdx.json,yes,pages,,
+RSC lab,R&D,rnd@example.com,rsc-lab.cdx.json,no,,yes,Custom webpack setup with React Server Components
+Billing API,Payments,payments@example.com,billing-api.cdx.json,no,,,

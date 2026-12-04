@@ -1,0 +1,80 @@
+# First-day vulnerability triage with SBOMs and RAG
+
+When a critical vulnerability is announced, the first question a CSIRT hears is: "Are we affected?" SBOM scanners answer it by matching components against vulnerability databases. In the first hours those databases are often incomplete, and the only reliable information is an advisory written for humans.
+
+This prototype turns early advisories into an investigation list:
+
+1. **Retrieve** the advisories that mention the CVE from a local advisory store.
+2. **Extract** affected packages, version ranges, conditions and fixes with an LLM (Claude or OpenAI), as JSON with exact quotes from the advisories.
+3. **Verify** every quote against the advisory text and every version range. Rules that fail are rejected and reported.
+4. **Match** the verified rules against SBOMs (CycloneDX) and asset records with plain code.
+5. **Report** each system with a status (`requires action`, `needs confirmation`, `not affected`), the evidence, and questions for its owner.
+
+The LLM never decides whether a system is affected. It only turns advisory text into rules; matching is deterministic and every claim links back to a source.
+
+## Worked example: React2Shell (CVE-2025-55182)
+
+| Time (UTC) | What was known |
+| --- | --- |
+| 2025-12-03 16:15 | CVE published. The NVD record has no CPE, so CPE-based matching finds nothing. |
+| 2025-12-03 19:07 | React and Next.js publish GitHub advisories. |
+| 2025-12-03 | Next.js's own CVE (CVE-2025-66478) is rejected as a duplicate. |
+| 2025-12-05 | Added to CISA KEV; NVD adds CPEs for React and Next.js. |
+
+Next.js ships its own copy of the vulnerable `react-server-dom-*` code, so SBOMs built from declared dependencies list `next` but not the vulnerable React packages. The Next.js advisory names the affected Next.js versions, and only apps using the App Router are affected. The demo shows how the workflow handles this:
+
+| Fictional system | SBOM | Asset record | Expected status |
+| --- | --- | --- | --- |
+| Customer portal | next 15.4.2 | App Router | requires action |
+| Partner site | next 15.1.3 | router not recorded | needs confirmation |
+| Marketing site | next 15.3.1 | Pages Router | not affected (owner asked to confirm) |
+| Internal wiki | next 15.5.7 | App Router | not affected (fixed release) |
+| Legacy blog | next 14.2.15 | Pages Router | not affected |
+| RSC lab | react-server-dom-webpack 19.2.0 | uses Server Components | requires action |
+| Billing API | no React | - | no match |
+
+The report also compares these results with CPE matching on day one and with a plain name search for `react`.
+
+## Run it
+
+Python 3.10+.
+
+```
+pip install -r requirements.txt
+
+# Claude (default model claude-opus-5-5; override with ANTHROPIC_MODEL)
+export ANTHROPIC_API_KEY=...
+python run_demo.py --provider anthropic
+
+# OpenAI (default model gpt-5.5; override with OPENAI_MODEL)
+export OPENAI_API_KEY=...
+python run_demo.py --provider openai
+```
+
+Output goes to `out/`: `report.html`, `investigation_list.json`, and the raw extraction `conditions_<provider>.json`. To re-run matching on a saved extraction without calling an LLM again:
+
+```
+python run_demo.py --conditions out/conditions_anthropic.json
+```
+
+Tests for the deterministic parts (no API key needed): `python -m unittest discover -s tests`
+
+## What is in the repository
+
+| Path | Contents |
+| --- | --- |
+| `data/advisories/` | Advisory text from the GitHub Advisory Database as published, plus two unrelated Next.js advisories that retrieval should skip |
+| `data/nvd_CVE-2025-55182_day0.json` | The NVD record at publication, reconstructed from the NVD change history |
+| `data/sboms/`, `data/assets.csv` | Fictional CycloneDX SBOMs and asset records |
+| `prompts/system.md` | Extraction instructions |
+| `triage/` | Retrieval, extraction, verification, matching, report |
+
+## Limits
+
+- Retrieval is lexical over a small local store. A real deployment would collect advisories from vendor feeds and use vector search.
+- Asset attributes (such as the Next.js router type) come from the asset records. When they are missing, the system is marked `needs confirmation` and the owner gets a question.
+- This is a prototype with one worked example, not an evaluation.
+
+## License
+
+Code: MIT. Advisory texts in `data/advisories/` come from the [GitHub Advisory Database](https://github.com/advisories) (CC-BY-4.0); each file links to its source.
