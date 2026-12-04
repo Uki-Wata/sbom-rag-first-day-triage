@@ -1,2 +1,2 @@
-anthropic
-openai
+anthropic==2.17.0
+openai==3.63.0

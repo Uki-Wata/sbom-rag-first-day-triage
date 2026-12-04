@@ -37,6 +37,24 @@ The report also compares these results with CPE matching on day one and with a p
 
 ## Run it
 
+### With Docker
+
+```
+docker build -t first-day-triage .
+
+# Claude (default model claude-opus-5-5; override with -e ANTHROPIC_MODEL=...)
+docker run --rm -e ANTHROPIC_API_KEY -v "$(pwd)/out:/app/out" first-day-triage --provider anthropic
+
+# OpenAI (default model gpt-5.5; override with -e OPENAI_MODEL=...)
+docker run --rm -e OPENAI_API_KEY -v "$(pwd)/out:/app/out" first-day-triage --provider openai
+```
+
+Set the key in your shell first (`export ANTHROPIC_API_KEY=...`). On Windows PowerShell, use `-v "${PWD}/out:/app/out"`. On Linux, add `--user "$(id -u):$(id -g)"` so the report files belong to you.
+
+Tests: `docker run --rm --entrypoint python first-day-triage -m unittest discover -s tests`
+
+### With Python
+
 Python 3.10+.
 
 ```
