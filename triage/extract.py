@@ -2,7 +2,7 @@
 
 Two providers are supported, each through its official SDK:
   - anthropic: Claude (default model claude-opus-5-5, override with ANTHROPIC_MODEL)
-  - openai:    OpenAI (default model gpt-5.5, override with OPENAI_MODEL)
+  - openai:    OpenAI (default model gpt-6.2-sol, override with OPENAI_MODEL)
 Both use a JSON schema so the output can be validated before matching.
 """
 from __future__ import annotations
@@ -62,7 +62,7 @@ def _call_anthropic(system: str, user: str) -> tuple[dict, str]:
 def _call_openai(system: str, user: str) -> tuple[dict, str]:
     from openai import OpenAI
 
-    model = os.environ.get("OPENAI_MODEL", "gpt-5.5")
+    model = os.environ.get("OPENAI_MODEL", "gpt-6.2-sol")
     client = OpenAI()
     response = client.responses.create(
         model=model,

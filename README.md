@@ -45,7 +45,7 @@ docker build -t first-day-triage .
 # Claude (default model claude-opus-5-5; override with -e ANTHROPIC_MODEL=...)
 docker run --rm -e ANTHROPIC_API_KEY -v "$(pwd)/out:/app/out" first-day-triage --provider anthropic
 
-# OpenAI (default model gpt-5.5; override with -e OPENAI_MODEL=...)
+# OpenAI (default model gpt-6.2-sol; override with -e OPENAI_MODEL=...)
 docker run --rm -e OPENAI_API_KEY -v "$(pwd)/out:/app/out" first-day-triage --provider openai
 ```
 
@@ -64,7 +64,7 @@ pip install -r requirements.txt
 export ANTHROPIC_API_KEY=...
 python run_demo.py --provider anthropic
 
-# OpenAI (default model gpt-5.5; override with OPENAI_MODEL)
+# OpenAI (default model gpt-6.2-sol; override with OPENAI_MODEL)
 export OPENAI_API_KEY=...
 python run_demo.py --provider openai
 ```
