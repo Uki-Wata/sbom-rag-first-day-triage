@@ -4,7 +4,7 @@ When a critical vulnerability is announced, the first question a CSIRT hears is:
 
 This prototype turns early advisories into an investigation list:
 
-1. **Retrieve** the advisories that mention the CVE from a local advisory store.
+1. **Retrieve** advisories from a local store: those that mention the CVE id, plus those whose embedding is close to the CVE description (OpenAI `text-embedding-3-small`). Every advisory's scores are shown in the report.
 2. **Extract** affected packages, version ranges, conditions and fixes with an LLM (Claude or OpenAI), as JSON with exact quotes from the advisories.
 3. **Verify** every quote against the advisory text and every version range. Rules that fail are rejected and reported.
 4. **Match** the verified rules against SBOMs (CycloneDX) and asset records with plain code.
@@ -69,6 +69,8 @@ export OPENAI_API_KEY=...
 python run_demo.py --provider openai
 ```
 
+Retrieval uses OpenAI embeddings, so `OPENAI_API_KEY` is needed even with `--provider anthropic` (pass `-e OPENAI_API_KEY` too). Without it, add `--retriever lexical` to retrieve by CVE id only. The embedding model can be changed with `EMBEDDING_MODEL`.
+
 Output goes to `out/`: `report.html`, `investigation_list.json`, and the raw extraction `conditions_<provider>.json`. To re-run matching on a saved extraction without calling an LLM again:
 
 ```
@@ -89,7 +91,8 @@ Tests for the deterministic parts (no API key needed): `python -m unittest disco
 
 ## Limits
 
-- Retrieval is lexical over a small local store. A real deployment would collect advisories from vendor feeds and use vector search.
+- The advisory store is small and local. A real deployment would collect advisories from vendor feeds and keep the embeddings in a vector database.
+- The similarity threshold (`--min-similarity`, default 0.5) is a starting point, not a tuned value. The report lists every score so you can check it.
 - Asset attributes (such as the Next.js router type) come from the asset records. When they are missing, the system is marked `needs confirmation` and the owner gets a question.
 - This is a prototype with one worked example, not an evaluation.
 

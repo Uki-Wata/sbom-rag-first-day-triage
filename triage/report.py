@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from dataclasses import asdict
 from pathlib import Path
 
@@ -32,6 +33,23 @@ ul{margin:6px 0 0 18px;padding:0} li{margin:2px 0}
 .tl td:first-child{white-space:nowrap;color:#475467}
 code{background:#f2f4f7;padding:1px 5px;border-radius:4px;font-size:13px}
 """
+
+
+def _plain(quote: str) -> str:
+    """Show Markdown quotes as plain text: [text](url) -> text, drop HTML tags and list markers."""
+    q = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", quote)
+    q = re.sub(r"<[^>]+>", "", q)
+    return re.sub(r"^\s*[*-]\s+", "", q).strip()
+
+
+def _unique(evidence: list[dict]) -> list[dict]:
+    seen, out = set(), []
+    for ev in evidence:
+        key = (ev["source"], ev["quote"])
+        if key not in seen:
+            seen.add(key)
+            out.append(ev)
+    return out
 
 
 def _badge(status: str) -> str:
@@ -66,8 +84,8 @@ def write_html(path: Path, results: list[SystemResult], ctx: dict) -> None:
         parts = []
         for f in r.findings:
             quotes = "".join(
-                f"<blockquote>“{e(ev['quote'])}”<div class='meta'>— {_src_link(ev['source'], sources)}</div></blockquote>"
-                for ev in f.evidence
+                f"<blockquote>“{e(_plain(ev['quote']))}”<div class='meta'>— {_src_link(ev['source'], sources)}</div></blockquote>"
+                for ev in _unique(f.evidence)
             )
             parts.append(f"<p>{_badge(f.status)} <code>{e(f.package)} {e(f.version)}</code> {e(f.reason)}</p>{quotes}")
         cards.append(
@@ -82,10 +100,12 @@ def write_html(path: Path, results: list[SystemResult], ctx: dict) -> None:
         for r in results
     )
     timeline = "".join(f"<tr><td>{e(t)}</td><td>{e(d)}</td></tr>" for t, d in ctx["timeline"])
-    retrieved = "".join(
-        f"<li>{_src_link(a, sources)} (score {s})</li>" for a, s in ctx["retrieved"]
+    retrieval_rows = "".join(
+        f"<tr><td>{_src_link(h.advisory.id, sources)}</td><td>{h.mentions}</td>"
+        f"<td>{'-' if h.similarity is None else f'{h.similarity:.2f}'}</td>"
+        f"<td>{'retrieved' if h.retrieved else 'skipped'}</td><td>{e(h.reason)}</td></tr>"
+        for h in ctx["hits"]
     )
-    skipped = "".join(f"<li>{e(a)}</li>" for a in ctx["not_retrieved"])
     rejected = "".join(
         f"<li><code>{e(r.get('package', '?'))}</code>: {e('; '.join(r['_problems']))}</li>" for r in ctx["rejected"]
     ) or "<li>None</li>"
@@ -109,9 +129,10 @@ def write_html(path: Path, results: list[SystemResult], ctx: dict) -> None:
 {''.join(cards)}
 
 <h2>How this list was produced</h2>
+<p>Retrieval ({e(ctx['retriever'])}). Query: the CVE description as published on day one.</p>
+<blockquote>{e(ctx['query'])}</blockquote>
+<table><tr><th>Advisory</th><th>Mentions of {e(ctx['vulnerability'])}</th><th>Embedding similarity</th><th>Result</th><th>Why</th></tr>{retrieval_rows}</table>
 <ul>
-<li>Retrieved for <code>{e(ctx['vulnerability'])}</code>:<ul>{retrieved}</ul></li>
-<li>Not retrieved:<ul>{skipped}</ul></li>
 <li>Extraction: {e(x.get('provider', '?'))} / <code>{e(x.get('model', '?'))}</code> at {e(x.get('extracted_at', '?'))}</li>
 <li>Rules kept after quote and range checks: {ctx['kept']}. Rejected:<ul>{rejected}</ul></li>
 <li>Matching is rule-based: package name, version ranges and asset attributes. The LLM only extracted the rules.</li>

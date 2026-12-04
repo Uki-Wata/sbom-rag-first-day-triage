@@ -62,8 +62,10 @@ class SchemaAndStoreTests(unittest.TestCase):
 
     def test_retrieval_finds_both_advisories(self):
         store = load_store(ROOT / "data" / "advisories")
-        ids = [a.id for a, _ in retrieve(store, ["CVE-2025-55182"])]
+        hits = retrieve(store, "CVE-2025-55182", mode="lexical")
+        ids = [h.advisory.id for h in hits if h.retrieved]
         self.assertEqual(sorted(ids), ["GHSA-9qr9-h5gf-34mp", "GHSA-fv66-9v8q-g76r"])
+        self.assertEqual(len(hits), 4)  # unrelated advisories are scored but skipped
 
     def test_verify_rejects_invented_quote(self):
         store = load_store(ROOT / "data" / "advisories")

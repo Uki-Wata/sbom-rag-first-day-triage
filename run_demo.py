@@ -61,15 +61,23 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--provider", choices=["anthropic", "openai"], help="LLM provider for extraction")
     ap.add_argument("--conditions", type=Path, help="reuse a saved extraction instead of calling an LLM")
+    ap.add_argument("--retriever", choices=["hybrid", "lexical"], default="hybrid",
+                    help="hybrid = CVE id match OR embedding similarity (needs OPENAI_API_KEY); lexical = CVE id match only")
+    ap.add_argument("--min-similarity", type=float, default=0.5,
+                    help="embedding similarity threshold for hybrid retrieval (default 0.5)")
     ap.add_argument("--out", type=Path, default=ROOT / "out")
     args = ap.parse_args()
     if not args.provider and not args.conditions:
         ap.error("choose --provider anthropic|openai, or pass --conditions from an earlier run")
 
+    nvd_day0 = json.loads((DATA / "nvd_CVE-2025-55182_day0.json").read_text(encoding="utf-8"))
     store = load_store(DATA / "advisories")
-    hits = retrieve(store, [VULN])
-    advisories = [a for a, _ in hits]
-    print(f"Retrieved {len(advisories)} of {len(store)} advisories: " + ", ".join(a.id for a in advisories))
+    hits = retrieve(store, VULN, nvd_day0["description"], args.retriever, args.min_similarity)
+    advisories = [h.advisory for h in hits if h.retrieved]
+    print(f"Retrieved {len(advisories)} of {len(store)} advisories ({args.retriever}):")
+    for h in hits:
+        sim = "-" if h.similarity is None else f"{h.similarity:.2f}"
+        print(f"  {'+' if h.retrieved else ' '} {h.advisory.id}  similarity {sim}  ({h.reason})")
 
     args.out.mkdir(parents=True, exist_ok=True)
     if args.conditions:
@@ -79,22 +87,22 @@ def main() -> int:
         conditions = extract(VULN, advisories, args.provider)
         saved = args.out / f"conditions_{args.provider}.json"
         saved.write_text(json.dumps(conditions, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"Saved extraction to {saved.relative_to(ROOT)}")
+        print(f"Saved extraction to {saved}")
 
     kept, rejected = verify(conditions, advisories)
     print(f"Rules kept: {len(kept)}, rejected: {len(rejected)}")
     for r in rejected:
         print(f"  rejected {r.get('package')}: {'; '.join(r['_problems'])}")
 
-    nvd_day0 = json.loads((DATA / "nvd_CVE-2025-55182_day0.json").read_text(encoding="utf-8"))
     results = triage(kept, load_assets(DATA / "assets.csv"), DATA / "sboms", baselines(nvd_day0))
 
     ctx = {
         "vulnerability": VULN,
         "timeline": TIMELINE,
         "sources": {a.id: a.source for a in store},
-        "retrieved": [(a.id, s) for a, s in hits],
-        "not_retrieved": [a.id for a in store if a not in advisories],
+        "hits": hits,
+        "retriever": args.retriever,
+        "query": nvd_day0["description"],
         "extraction": conditions.get("_extraction", {}),
         "kept": len(kept),
         "rejected": rejected,
@@ -103,7 +111,7 @@ def main() -> int:
     write_json(args.out / "investigation_list.json", results, ctx)
     print()
     print(text_table(results))
-    print(f"\nReport: {(args.out / 'report.html').relative_to(ROOT)}")
+    print(f"\nReport: {args.out / 'report.html'}")
     return 0
 
 
